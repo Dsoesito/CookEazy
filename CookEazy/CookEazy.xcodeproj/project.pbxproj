@@ -9,6 +9,9 @@
 /* Begin PBXFileReference section */
 		9E31420E30A2A55400CD6D7C /* CookEazy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CookEazy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9E516B8730B75F2600B13544 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
+		F9441BEB30BD4D9D0052107C /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		F9441BEC30BD4D9D0052107C /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
+		F9441BED30BD4D9D0052107C /* Secrets.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.example.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -44,6 +47,7 @@
 		9E31420530A2A55400CD6D7C = {
 			isa = PBXGroup;
 			children = (
+				F9441BEE30BD4D9D0052107C /* Config */,
 				9E31421030A2A55400CD6D7C /* CookEazy */,
 				9E516B8630B75F2500B13544 /* Frameworks */,
 				9E31420F30A2A55400CD6D7C /* Products */,
@@ -64,6 +68,16 @@
 				9E516B8730B75F2600B13544 /* libsqlite3.tbd */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		F9441BEE30BD4D9D0052107C /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				F9441BEB30BD4D9D0052107C /* Base.xcconfig */,
+				F9441BEC30BD4D9D0052107C /* Secrets.xcconfig */,
+				F9441BED30BD4D9D0052107C /* Secrets.example.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -140,6 +154,7 @@
 /* Begin XCBuildConfiguration section */
 		9E31422230A2A55400CD6D7C /* Debug configuration for PBXNativeTarget "CookEazy" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F9441BEB30BD4D9D0052107C /* Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -172,6 +187,7 @@
 		};
 		9E31422330A2A55400CD6D7C /* Release configuration for PBXNativeTarget "CookEazy" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F9441BEB30BD4D9D0052107C /* Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -204,6 +220,7 @@
 		};
 		9E31422430A2A55400CD6D7C /* Debug configuration for PBXProject "CookEazy" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F9441BEB30BD4D9D0052107C /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -267,6 +284,7 @@
 		};
 		9E31422530A2A55400CD6D7C /* Release configuration for PBXProject "CookEazy" */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = F9441BEB30BD4D9D0052107C /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
