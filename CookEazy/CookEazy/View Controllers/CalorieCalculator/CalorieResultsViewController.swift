@@ -6,35 +6,38 @@
 //
 
 import UIKit
+import SwiftUI
 
 class CalorieResultsViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     
+        var recipe : RecipeData?
+
+
+        var quantities : [Double] = []
+
+        @IBOutlet var lblRecipeName : UILabel!
+
+        @IBOutlet var lblTotal : UILabel!
+
+        @IBOutlet var tblBreakdown : UITableView!
+        
+        @IBOutlet var chartContainer : UIView!
+        
     
-    
-    var recipe : RecipeData?
 
+        override func viewDidLoad() {
+            super.viewDidLoad()
 
-    var quantities : [Double] = []
-
-    @IBOutlet var lblRecipeName : UILabel!
-
-    
-    @IBOutlet var lblTotal : UILabel!
-
-    
-    @IBOutlet var tblBreakdown : UITableView!
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-
-            
+                
             tblBreakdown.delegate = self
             tblBreakdown.dataSource = self
 
             lblRecipeName.text = recipe?.name
 
-            // %.0f rounds to a whole number - nobody needs 359.67 kcal
             lblTotal.text = String(format: "%.0f kcal", totalCalories())
+            
+            showChart()
+                
         }
 
    
@@ -53,6 +56,37 @@ class CalorieResultsViewController: UIViewController, UITableViewDataSource, UIT
                 total += caloriesFor(row: row)
             }
             return total
+        }
+    
+        func showChart()
+        {
+        
+            var slices : [CalorieSlice] = []
+            for row in 0..<quantities.count
+            {
+                let calories = caloriesFor(row: row)
+                if calories > 0
+                {
+                    let name = recipe!.ingredients![row].ingredient!.name!
+                    slices.append(CalorieSlice(name: name, calories: calories))
+                }
+            }
+
+   
+            let chartController = UIHostingController(rootView: CalorieChartView(slices: slices))
+            addChild(chartController)
+            chartController.view.backgroundColor = UIColor.clear
+
+            chartController.view.translatesAutoresizingMaskIntoConstraints = false
+            chartContainer.addSubview(chartController.view)
+            NSLayoutConstraint.activate([
+                chartController.view.topAnchor.constraint(equalTo: chartContainer.topAnchor),
+                chartController.view.bottomAnchor.constraint(equalTo: chartContainer.bottomAnchor),
+                chartController.view.leadingAnchor.constraint(equalTo: chartContainer.leadingAnchor),
+                chartController.view.trailingAnchor.constraint(equalTo: chartContainer.trailingAnchor)
+            ])
+
+            chartController.didMove(toParent: self)
         }
 
      
