@@ -4,6 +4,9 @@
 //
 //  Created by Daniel Soesito on 2026-11-09.
 //
+//  View controller to handle the All Recipes View, which displays a list of all recipes in the database.
+//  This view allows users to browse through available recipes in a table form and select one to view its details.
+//
 
 import UIKit
 
@@ -34,6 +37,7 @@ class AllRecipesViewController: UIViewController, UITableViewDataSource, UITable
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let recipe = mainDelegate.recipes[indexPath.row]
 
+        // Segue to the Recipe View Controller.
         performSegue(withIdentifier: "recipeSegue", sender: recipe)
     }
 
@@ -41,9 +45,9 @@ class AllRecipesViewController: UIViewController, UITableViewDataSource, UITable
         super.viewDidLoad()
 
         mainDelegate.readRecipeDataFromDatabase()
-        // Do any additional setup after loading the view.
     }
     
+    // Segue to the Recipe View Controller and send along the entire recipe to display.
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         if segue.identifier == "recipeSegue" {
 
@@ -53,6 +57,7 @@ class AllRecipesViewController: UIViewController, UITableViewDataSource, UITable
         }
     }
     
+    // Allows the user to segue and return to this view controller from the Recipe View Controller.
     @IBAction func unwindToAllRecipesVC(segue: UIStoryboardSegue) {
         // This method is intentionally left empty to serve as an unwind action.
     }

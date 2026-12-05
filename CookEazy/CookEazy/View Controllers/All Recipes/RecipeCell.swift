@@ -4,6 +4,8 @@
 //
 //  Created by Daniel Soesito on 2026-11-25.
 //
+//  Table view cell for displaying recipe information in the All Recipes table.
+//
 
 import UIKit
 

@@ -4,6 +4,8 @@
 //
 //  Created by Daniel Soesito on 2026-11-26.
 //
+//  Table view cell for displaying recipe steps in the single Recipe table.
+//
 
 import UIKit
 
