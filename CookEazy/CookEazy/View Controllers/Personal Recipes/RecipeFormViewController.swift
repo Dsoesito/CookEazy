@@ -7,10 +7,17 @@
 
 import UIKit
 
+// Controls the Your Recipe form page, where the user names a recipe,
+// adds its ingredients and calories, and saves it to the database.
 class RecipeFormViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
+    // Connects to the box the recipe's name is typed into.
     @IBOutlet var nameField : UITextField!
+
+    // Connects to the list of ingredient rows.
     @IBOutlet var tableView : UITableView!
+
+    // Connects to the label that shows the recipe's total calories.
     @IBOutlet var totalLabel : UILabel!
 
     // The Add Ingredient, Total and Save area, kept above the keyboard.
@@ -20,14 +27,19 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
     // recipe the user created.
     @IBOutlet var deleteButton : UIBarButtonItem!
 
+    // Saves, updates and deletes the recipe in the database.
     let recipeStore : RecipeStore = RecipeStore.init()
 
-    // These are set by the Recipe Creator page before this page opens.
-    //   existingRecipe  The saved recipe being edited, or nil for a new one.
-    //   recipeName      The name to show in the name box.
-    //   lines           The ingredient rows to show.
+    // Stores the saved recipe being edited, or nil for a new one.
+    // Set by the Recipe Creator page before this page opens.
     var existingRecipe : RecipeData?
+
+    // Stores the recipe's name, kept up to date as the user types.
+    // Set by the Recipe Creator page before this page opens.
     var recipeName : String = ""
+
+    // Stores the ingredient rows shown in the list.
+    // Set by the Recipe Creator page before this page opens.
     var lines : [RecipeIngredientData] = []
 
     // The recipe that was just saved, passed to the Recipe Created page.
@@ -37,6 +49,7 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        // Gives a new recipe one empty row so the user has somewhere to start typing.
         if lines.isEmpty {
             lines.append(recipeStore.makeBlankLine())
         }
@@ -57,6 +70,8 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
         for line in lines {
             total += line.quantity ?? 0
         }
+
+        // Shows a whole number because calories are typed as whole numbers.
         totalLabel.text = "\(Int(total)) cal"
     }
 
@@ -86,6 +101,9 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
     // Asks the user to confirm, then deletes this recipe from the database
     // and goes back to the Recipe Creator list.
     @IBAction func deleteTapped(_ sender: Any) {
+
+        // Checks again here so a template can never be deleted, even if
+        // the button were shown by mistake.
         guard let recipe = existingRecipe, recipe.source == recipeStore.personalSource else {
             return
         }
@@ -98,6 +116,8 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
                 self.showAlert(title: "Delete Failed", message: "Your recipe could not be deleted. Please try again.")
                 return
             }
+
+            // Goes back because this page would otherwise show a recipe that no longer exists.
             self.navigationController?.popViewController(animated: true)
         }
 
@@ -121,6 +141,8 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
     @IBAction func addIngredientTapped(_ sender: Any) {
         lines.append(recipeStore.makeBlankLine())
 
+        // Inserts and scrolls to only the new row so the rows already typed in
+        // keep their place on screen.
         let newRow = IndexPath(row: lines.count - 1, section: 0)
         tableView.insertRows(at: [newRow], with: .automatic)
         tableView.scrollToRow(at: newRow, at: .bottom, animated: true)
@@ -134,12 +156,15 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
         // Closing the keyboard first makes sure the last typed value is kept.
         view.endEditing(true)
 
+        // Trims spaces so a name of only spaces doesn't count as a name.
         let trimmedName : String = recipeName.trimmingCharacters(in: .whitespaces)
         if trimmedName.isEmpty {
             showAlert(title: "Missing Name", message: "Please give your recipe a name.")
             return
         }
 
+        // Counts the named ingredients, because empty rows are skipped when
+        // saving and the recipe would have nothing in it.
         var namedIngredients : Int = 0
         for line in lines {
             let name : String = (line.ingredient?.name ?? "").trimmingCharacters(in: .whitespaces)
@@ -163,6 +188,8 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
             theIngredients: lines
         )
 
+        // Inserts a new recipe, but updates an edited one so the user doesn't
+        // end up with two copies.
         var returnCode : Bool = false
         if existingRecipe == nil {
             returnCode = recipeStore.insertRecipeIntoDatabase(recipe: recipe)
@@ -180,6 +207,7 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
         existingRecipe = recipe
         updateDeleteButton()
 
+        // Keeps the recipe so prepare(for:sender:) can pass it to the Recipe Created page.
         savedRecipe = recipe
         performSegue(withIdentifier: "showCreated", sender: nil)
     }
@@ -207,6 +235,8 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
         let tableCell = tableView.dequeueReusableCell(withIdentifier: "IngredientCell", for: indexPath) as! IngredientCell
 
         tableCell.showLine(line: lines[indexPath.row])
+
+        // Links the row to this page so it can update the total when its calories change.
         tableCell.formPage = self
 
         return tableCell
@@ -214,10 +244,13 @@ class RecipeFormViewController: UIViewController, UITableViewDataSource, UITable
 
     // Deletes an ingredient when its row is swiped left, and updates the total.
     func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+        // Ignores any edit other than delete, because only swipe-to-delete is supported.
         if editingStyle != .delete {
             return
         }
 
+        // Removes the line before the row so the table and the list stay
+        // the same length, which the table needs to avoid crashing.
         lines.remove(at: indexPath.row)
         tableView.deleteRows(at: [indexPath], with: .automatic)
         updateTotal()
