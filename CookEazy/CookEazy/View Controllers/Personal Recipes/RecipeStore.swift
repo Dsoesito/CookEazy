@@ -11,6 +11,9 @@ import SQLite3
 // Without it, Swift could free the text before SQLite has finished with it.
 let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
+// Reads, saves, updates, deletes and exports the user's personal recipes.
+// Keeps all the Personal Recipes database code in one place so the pages
+// only deal with showing recipes.
 class RecipeStore: NSObject {
 
     // The AppDelegate knows where the database file is and reads every recipe.
@@ -28,6 +31,8 @@ class RecipeStore: NSObject {
     func readPersonalRecipes() -> [RecipeData] {
         mainDelegate.readRecipeDataFromDatabase()
 
+        // Filters out the team's starter recipes, because the AppDelegate reads
+        // every recipe and only the ones the user made should show.
         var personalRecipes : [RecipeData] = []
         for recipe in mainDelegate.recipes {
             if recipe.source == personalSource {
@@ -41,6 +46,8 @@ class RecipeStore: NSObject {
     // Returns the team's starter recipes, which the "Use Our Template"
     // button offers as a starting point.
     func readTemplateRecipes() -> [RecipeData] {
+
+        // Reads the database again so the list is up to date.
         mainDelegate.readRecipeDataFromDatabase()
 
         var templateRecipes : [RecipeData] = []
@@ -62,9 +69,16 @@ class RecipeStore: NSObject {
         var returnCode : Bool = true
 
         if sqlite3_open(mainDelegate.databasePath, &db) == SQLITE_OK {
+
+            // Turns on foreign keys, because SQLite leaves them off and they make sure
+            // ingredient lines can only point at real recipes.
             sqlite3_exec(db, "PRAGMA foreign_keys = ON;", nil, nil, nil)
+
+            // Starts a transaction so a half-saved recipe is never left behind.
             sqlite3_exec(db, "begin transaction;", nil, nil, nil)
 
+            // Uses question marks instead of putting the name in the text,
+            // so names with quotes like "Mom's Pie" can't break the SQL.
             var insertStatement : OpaquePointer? = nil
             let insertStatementString : String = "insert into recipes (name, is_template, source) values (?, 0, ?)"
 
@@ -73,6 +87,9 @@ class RecipeStore: NSObject {
                 sqlite3_bind_text(insertStatement, 2, personalSource, -1, SQLITE_TRANSIENT)
 
                 if sqlite3_step(insertStatement) == SQLITE_DONE {
+
+                    // Stores the new id on the recipe so saving it again later
+                    // updates this row instead of adding another.
                     let rowID = Int(sqlite3_last_insert_rowid(db))
                     recipe.id = rowID
                     print("Successfully inserted recipe \(rowID)")
@@ -93,12 +110,14 @@ class RecipeStore: NSObject {
                 returnCode = insertIngredientLines(db: db, recipeId: recipe.id ?? 0, lines: recipe.ingredients ?? [])
             }
 
+            // Keeps everything only if every part saved, otherwise undoes it all.
             if returnCode == true {
                 sqlite3_exec(db, "commit;", nil, nil, nil)
             } else {
                 sqlite3_exec(db, "rollback;", nil, nil, nil)
             }
 
+            // Closes the database so it isn't left locked for the rest of the app.
             sqlite3_close(db)
 
         } else {
@@ -118,6 +137,9 @@ class RecipeStore: NSObject {
         let recipeId : Int = recipe.id ?? 0
 
         if sqlite3_open(mainDelegate.databasePath, &db) == SQLITE_OK {
+
+            // Turns on foreign keys so ingredient lines must belong to a real recipe,
+            // and starts a transaction so a failed edit changes nothing.
             sqlite3_exec(db, "PRAGMA foreign_keys = ON;", nil, nil, nil)
             sqlite3_exec(db, "begin transaction;", nil, nil, nil)
 
@@ -140,6 +162,8 @@ class RecipeStore: NSObject {
                 returnCode = false
             }
 
+            // Deletes the old lines and saves them again, because working out
+            // which rows were added, changed or removed would be much harder.
             if returnCode == true {
                 returnCode = runStatement(db: db, statementString: "delete from recipe_ingredients where recipe_id = ?", recipeId: recipeId)
             }
@@ -148,6 +172,8 @@ class RecipeStore: NSObject {
                 returnCode = insertIngredientLines(db: db, recipeId: recipeId, lines: recipe.ingredients ?? [])
             }
 
+            // Keeps the changes only if the name and every line saved, otherwise
+            // the old recipe stays.
             if returnCode == true {
                 sqlite3_exec(db, "commit;", nil, nil, nil)
             } else {
@@ -173,6 +199,9 @@ class RecipeStore: NSObject {
         var returnCode : Bool = true
 
         if sqlite3_open(mainDelegate.databasePath, &db) == SQLITE_OK {
+
+            // Turns on foreign keys so "on delete cascade" also removes the
+            // recipe's ingredient lines.
             sqlite3_exec(db, "PRAGMA foreign_keys = ON;", nil, nil, nil)
 
             returnCode = runStatement(db: db, statementString: "delete from recipes where recipe_id = ? and source = 'Personal'", recipeId: recipe.id ?? 0)
@@ -218,11 +247,15 @@ class RecipeStore: NSObject {
         var position : Int = 0
 
         for line in lines {
+            // Skips blank rows so an unused row on the form isn't saved
+            // as a nameless ingredient.
             let name : String = (line.ingredient?.name ?? "").trimmingCharacters(in: .whitespaces)
             if name.isEmpty {
                 continue
             }
 
+            // Stops the whole save if the ingredient couldn't be found or made,
+            // since the line would have nothing to point to.
             let ingredientId : Int = findOrCreateIngredient(db: db, name: name)
             if ingredientId == 0 {
                 return false
@@ -252,6 +285,7 @@ class RecipeStore: NSObject {
                 return false
             }
 
+            // Counts the position only after a line saves, so skipped rows don't leave gaps.
             position += 1
         }
 
@@ -273,6 +307,8 @@ class RecipeStore: NSObject {
         }
         sqlite3_finalize(insertStatement)
 
+        // Looks up the id afterwards because "insert or ignore" doesn't
+        // give back the id when the ingredient already existed.
         var ingredientId : Int = 0
         var queryStatement : OpaquePointer? = nil
         let queryStatementString : String = "select ingredient_id from ingredients where name = ? and unit = ?"
@@ -314,6 +350,8 @@ class RecipeStore: NSObject {
             let name : String = line.ingredient?.name ?? ""
             let unit : String = line.ingredient?.unit ?? ""
 
+            // Adds a template's amount to the name, because the form only has
+            // name and calories boxes and the amount would otherwise be lost.
             if unit == personalUnit {
                 editableLine.ingredient?.name = name
             } else {
@@ -325,6 +363,8 @@ class RecipeStore: NSObject {
             editableLines.append(editableLine)
         }
 
+        // Adds one blank row, because an empty form would give the user
+        // nowhere to type.
         if editableLines.isEmpty {
             editableLines.append(makeBlankLine())
         }
@@ -353,6 +393,7 @@ class RecipeStore: NSObject {
     // if it could not be written. The file lists the recipe's name, its total
     // and each ingredient's calories.
     func exportRecipeToFile(recipe : RecipeData) -> URL? {
+        // Uses a stand-in name when the recipe has none, because a file needs a name.
         var name : String = recipe.name ?? ""
         if name.isEmpty {
             name = "Untitled Recipe"
@@ -376,6 +417,8 @@ class RecipeStore: NSObject {
         // goes in the app's temporary folder.
         let fileURL : URL = FileManager.default.temporaryDirectory.appendingPathComponent(fileName + ".txt")
 
+        // Writes the file atomically so a half-written file is never left behind
+        // if something goes wrong.
         do {
             try text.write(to: fileURL, atomically: true, encoding: .utf8)
             return fileURL
@@ -397,6 +440,8 @@ class RecipeStore: NSObject {
             return
         }
 
+        // Sets asCopy to true so the Files app keeps its own copy after the
+        // temporary file is cleaned up.
         let documentPicker = UIDocumentPickerViewController(forExporting: [fileURL], asCopy: true)
         viewController.present(documentPicker, animated: true)
     }
