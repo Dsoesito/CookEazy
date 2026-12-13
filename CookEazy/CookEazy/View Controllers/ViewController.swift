@@ -13,18 +13,21 @@ import UIKit
 class ViewController: UIViewController {
 
     // The speaker button at the top right that mutes or unmutes the music.
+    // Author: Matteo Piraino
     @IBOutlet var muteButton : UIButton!
 
-    // Plays the CookingMusic file on a loop. The home screen stays open under
-    // every other page, so the music keeps playing while the user browses.
+    // Plays the CookingMusic file on a loop. Lives on the home screen because it
+    // stays open under every other page, so the music plays while the user browses.
+    // Author: Matteo Piraino
     let backgroundMusic : BackgroundMusic = BackgroundMusic.init()
 
     override func viewDidLoad() {
         super.viewDidLoad()
         // Do any additional setup after loading the view.
 
-        // Starts the music, unless it was muted last time, and shows the
-        // matching speaker icon.
+        // Starts the music here because the home screen is the first page the
+        // user sees, and sets the icon so it matches a mute saved last time.
+        // Added by Matteo Piraino.
         backgroundMusic.setUpMusic()
         updateMuteButton()
     }
@@ -34,6 +37,7 @@ class ViewController: UIViewController {
     }
 
     // Turns the music off or on when the speaker button is tapped.
+    // Author: Matteo Piraino
     @IBAction func muteTapped(_ sender: Any) {
         backgroundMusic.toggleMute()
         updateMuteButton()
@@ -41,6 +45,7 @@ class ViewController: UIViewController {
 
     // Shows a crossed-out speaker when muted, and a speaker with sound waves
     // when the music is playing.
+    // Author: Matteo Piraino
     func updateMuteButton() {
         if backgroundMusic.isMuted == true {
             muteButton.configuration?.image = UIImage(systemName: "speaker.slash.fill")
