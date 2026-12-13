@@ -1,49 +1,43 @@
-/*
-This code was developed by:
-- Matteo Piraino 991677520
-- Project Title: CookEazy
-- Date: 2026-11-23
-*/
+//
+//  RecipeCreatedViewController.swift
+//  CookEazy
+//
+//  Created by Matteo Piraino on 2026-10-31.
+//
 
-
-// Include the UIKit library to build the screen
 import UIKit
 
-
-
-// -------------------- RECIPE CREATED PAGE --------------------
-
-// Class used to show page 3 of Personal Recipes: the "recipe saved" confirmation
-// "Back to Recipe Creator" is an unwind segue set up in Main.storyboard
 class RecipeCreatedViewController: UIViewController {
 
-    // Big tick icon
-    @IBOutlet weak var checkmarkImageView: UIImageView!
+    @IBOutlet var checkmarkImageView : UIImageView!
+    @IBOutlet var recipeNameLabel : UILabel!
 
-    // Name of the saved recipe
-    @IBOutlet weak var recipeNameLabel: UILabel!
+    let recipeStore : RecipeStore = RecipeStore.init()
 
-    // Name set by the form page before this page opens
-    var recipeName = ""
+    // The recipe that was just saved, set by the form page before this page opens.
+    var savedRecipe : RecipeData?
 
-
-    // Runs once when the page is first loaded
+    // Shows the recipe's name and draws a black tick on a Light Caramel circle.
+    // Two-colour symbols can't be set in the storyboard, so the tick is coloured here.
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // Shows the recipe's name, or hides the label if it has none
-        recipeNameLabel.text = recipeName
-        recipeNameLabel.isHidden = recipeName.isEmpty
+        recipeNameLabel.text = savedRecipe?.name
 
-        // Draws a black tick on a Light Caramel circle
-        // Two-colour symbols can't be set in the storyboard, so this is done in code
-        checkmarkImageView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 96)
-            .applying(UIImage.SymbolConfiguration(paletteColors: [.black, UIColor(named: "LightCaramel") ?? .black]))
+        let sizeConfiguration = UIImage.SymbolConfiguration(pointSize: 96)
+        let colourConfiguration = UIImage.SymbolConfiguration(paletteColors: [.black, UIColor(named: "LightCaramel") ?? .black])
+        checkmarkImageView.preferredSymbolConfiguration = sizeConfiguration.applying(colourConfiguration)
     }
 
-
-    // Goes back to the Recipe Form page
+    // Goes back to the Your Recipe page.
     @IBAction func backTapped(_ sender: Any) {
         navigationController?.popViewController(animated: true)
+    }
+
+    // Saves the recipe as a text file in the Files app.
+    @IBAction func exportTapped(_ sender: Any) {
+        if let recipe = savedRecipe {
+            recipeStore.presentExport(recipe: recipe, viewController: self)
+        }
     }
 }

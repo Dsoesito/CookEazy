@@ -1,51 +1,56 @@
-/*
-This code was developed by:
-- Matteo Piraino 991677520
-- Project Title: CookEazy
-- Date: 2026-11-23
-*/
+//
+//  IngredientCell.swift
+//  CookEazy
+//
+//  Created by Matteo Piraino on 2026-10-31.
+//
 
 
-// Include the UIKit library to build the table row
+
+
+
 import UIKit
 
-
-
-// -------------------- INGREDIENT CELL --------------------
-
-// Class used to show one ingredient row, with the name on the left and calories on the right
-// Its layout is the "IngredientCell" prototype on the Your Recipe page in Main.storyboard
 class IngredientCell: UITableViewCell {
 
-    // Ingredient name box on the left
-    @IBOutlet weak var nameField: UITextField!
+    @IBOutlet var nameField : UITextField!
+    @IBOutlet var caloriesField : UITextField!
 
-    // Calories box on the right
-    @IBOutlet weak var caloriesField: UITextField!
+    // The ingredient line this row shows. Typing changes this line directly,
+    // so the form page always has the latest values.
+    var ingredientLine : RecipeIngredientData?
 
-    // Code the form page runs when either box changes
-    var onChange: ((IngredientRow) -> Void)?
+    // The form page that owns this row, told to update its total when the
+    // calories change. Weak so the row and the page don't keep each other alive.
+    weak var formPage : RecipeFormViewController?
 
+    // Shows an ingredient line's name and calories in the two boxes.
+    // The calories box is left empty when there are none, so the "0" hint shows.
+    func showLine(line : RecipeIngredientData) {
+        ingredientLine = line
 
-    // Fills both boxes with a row's name and calories
-    func configure(with row: IngredientRow) {
-        nameField.text = row.name
-        caloriesField.text = row.calories
+        nameField.text = line.ingredient?.name
+        let calories : Int = Int(line.quantity ?? 0)
+        if calories == 0 {
+            caloriesField.text = ""
+        } else {
+            caloriesField.text = String(calories)
+        }
     }
 
-
-    // Runs each time a letter or number is typed in either box
+    // Runs each time a letter or number is typed in either box.
+    // Keeps only digits in the calories box, saves both values into the
+    // ingredient line, and updates the form's total. An empty box counts as 0.
     @IBAction func fieldChanged(_ sender: UITextField) {
+        caloriesField.text = caloriesField.text?.filter { $0.isNumber }
 
-        // Keeps only digits in the calories box
-        caloriesField.text = caloriesField.text?.filter(\.isNumber)
+        ingredientLine?.ingredient?.name = nameField.text ?? ""
+        ingredientLine?.quantity = Double(caloriesField.text ?? "") ?? 0
 
-        // Sends the updated row back to the form page
-        onChange?(IngredientRow(name: nameField.text ?? "", calories: caloriesField.text ?? ""))
+        formPage?.updateTotal()
     }
 
-
-    // Hides the keyboard when Done is pressed on the ingredient name
+    // Hides the keyboard when Done is pressed on the ingredient name.
     @IBAction func returnTapped(_ sender: UITextField) {
         sender.resignFirstResponder()
     }

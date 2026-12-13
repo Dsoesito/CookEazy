@@ -75,10 +75,30 @@
                                     <color key="baseForegroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 </buttonConfiguration>
                             </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="mu-bt-001" userLabel="Mute Music">
+                                <rect key="frame" x="338" y="70" width="48" height="48"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="48" id="mu-ct-001"/>
+                                    <constraint firstAttribute="height" constant="48" id="mu-ct-002"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="plain" image="speaker.wave.2.fill" catalog="system">
+                                    <color key="baseForegroundColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                                <connections>
+                                    <action selector="muteTapped:" destination="BYZ-38-t0r" eventType="touchUpInside" id="mu-ac-001"/>
+                                </connections>
+                            </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
                         <color key="backgroundColor" name="SoftPeach"/>
+                        <constraints>
+                            <constraint firstItem="mu-bt-001" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="8" id="mu-ct-003"/>
+                            <constraint firstItem="6Tk-OE-BBY" firstAttribute="trailing" secondItem="mu-bt-001" secondAttribute="trailing" constant="16" id="mu-ct-004"/>
+                        </constraints>
                     </view>
+                    <connections>
+                        <outlet property="muteButton" destination="mu-bt-001" id="mu-ou-001"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
             </objects>
@@ -1045,9 +1065,22 @@
                                 </connections>
                             </button>
                         </barButtonItem>
+                        <barButtonItem key="rightBarButtonItem" id="fm-bb-002">
+                            <button key="customView" opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" id="fm-dl-002" userLabel="Delete Recipe">
+                                <rect key="frame" x="290" y="4.6666666666666661" width="92" height="34.666666666666664"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <buttonConfiguration key="configuration" style="plain" image="trash" catalog="system" title="Delete" imagePadding="4">
+                                    <color key="baseForegroundColor" systemColor="systemRedColor"/>
+                                </buttonConfiguration>
+                                <connections>
+                                    <action selector="deleteTapped:" destination="fm-vc-001" eventType="touchUpInside" id="fm-ac-009"/>
+                                </connections>
+                            </button>
+                        </barButtonItem>
                     </navigationItem>
                     <connections>
                         <outlet property="bottomStack" destination="fm-bs-001" id="fm-ou-004"/>
+                        <outlet property="deleteButton" destination="fm-bb-002" id="fm-ou-007"/>
                         <outlet property="nameField" destination="fm-tf-001" id="fm-ou-003"/>
                         <outlet property="tableView" destination="fm-tv-001" id="fm-ou-005"/>
                         <outlet property="totalLabel" destination="fm-lb-005" id="fm-ou-006"/>
@@ -1088,6 +1121,20 @@
                                     </label>
                                 </subviews>
                             </stackView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ok-bt-002" userLabel="Export to Files">
+                                <rect key="frame" x="16" y="704" width="370" height="54"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="54" id="ok-ct-008"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" image="square.and.arrow.up" catalog="system" title="Export to Files" imagePadding="8" cornerStyle="capsule">
+                                    <fontDescription key="titleFontDescription" style="UICTFontTextStyleHeadline"/>
+                                    <color key="baseForegroundColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseBackgroundColor" name="LightCaramel"/>
+                                </buttonConfiguration>
+                                <connections>
+                                    <action selector="exportTapped:" destination="ok-vc-001" eventType="touchUpInside" id="ok-ac-002"/>
+                                </connections>
+                            </button>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ok-bt-001" userLabel="Back to Recipe Creator">
                                 <rect key="frame" x="16" y="770" width="370" height="54"/>
                                 <constraints>
@@ -1109,6 +1156,9 @@
                             <constraint firstItem="ok-st-001" firstAttribute="centerY" secondItem="ok-sa-001" secondAttribute="centerY" constant="-40" id="ok-ct-002"/>
                             <constraint firstItem="ok-st-001" firstAttribute="leading" secondItem="ok-sa-001" secondAttribute="leading" constant="16" id="ok-ct-003"/>
                             <constraint firstItem="ok-sa-001" firstAttribute="trailing" secondItem="ok-st-001" secondAttribute="trailing" constant="16" id="ok-ct-004"/>
+                            <constraint firstItem="ok-bt-002" firstAttribute="leading" secondItem="ok-sa-001" secondAttribute="leading" constant="16" id="ok-ct-009"/>
+                            <constraint firstItem="ok-sa-001" firstAttribute="trailing" secondItem="ok-bt-002" secondAttribute="trailing" constant="16" id="ok-ct-010"/>
+                            <constraint firstItem="ok-bt-001" firstAttribute="top" secondItem="ok-bt-002" secondAttribute="bottom" constant="12" id="ok-ct-011"/>
                             <constraint firstItem="ok-bt-001" firstAttribute="leading" secondItem="ok-sa-001" secondAttribute="leading" constant="16" id="ok-ct-005"/>
                             <constraint firstItem="ok-sa-001" firstAttribute="trailing" secondItem="ok-bt-001" secondAttribute="trailing" constant="16" id="ok-ct-006"/>
                             <constraint firstItem="ok-sa-001" firstAttribute="bottom" secondItem="ok-bt-001" secondAttribute="bottom" constant="16" id="ok-ct-007"/>
@@ -1147,6 +1197,9 @@
         <image name="fork.knife" catalog="system" width="91" height="128"/>
         <image name="plus" catalog="system" width="128" height="118"/>
         <image name="plus.circle" catalog="system" width="128" height="128"/>
+        <image name="square.and.arrow.up" catalog="system" width="115" height="128"/>
+        <image name="speaker.wave.2.fill" catalog="system" width="128" height="88"/>
+        <image name="trash" catalog="system" width="117" height="128"/>
         <namedColor name="DustyTaupe">
             <color red="0.63137254901960782" green="0.53333333333333333" blue="0.49803921568627452" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
@@ -1158,6 +1211,9 @@
         </namedColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+        <systemColor name="systemRedColor">
+            <color red="1" green="0.23137254901960785" blue="0.18823529411764706" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>

@@ -2,7 +2,7 @@
 //  CalorieCalculatorViewController.swift
 //  ProjectDesign
 //
-//  Created by Default User on 11/10/26.
+//  Created by Iskander Yelemes on 2026-11-30.
 //
 
 import UIKit
