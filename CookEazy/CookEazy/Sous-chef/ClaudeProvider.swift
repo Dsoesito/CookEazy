@@ -45,6 +45,9 @@ struct ClaudeProvider: LLMProvider {
         
         // Check the status code to verify outcome of the request; 200 means success, otherwise failure.
         guard let http = resp as? HTTPURLResponse else { throw LLMError.badResponse }
+        if http.statusCode != 200 {
+            print("Claude API \(http.statusCode):", String(data: data, encoding: .utf8) ?? "")   // console only
+        }
         switch http.statusCode {
         case 200: break
         case 401: throw LLMError.badKey
@@ -84,9 +87,9 @@ struct ClaudeProvider: LLMProvider {
             case .text(let t):
                 return ["type": "text", "text": t]
             case .toolUse(let id, let name, let input):
-                return ["type": "tool_use", "tool_id": id, "tool_name": name, "input": input.anyValue]
+                return ["type": "tool_use", "id": id, "name": name, "input": input.anyValue]
             case .toolResult(let id, let text, let isError):
-                return ["type": "tool_result", "tool_id": id, "text": text, "is_error": isError]
+                return ["type": "tool_result", "tool_use_id": id, "content": text, "is_error": isError]
             }
             }
             return ["role": message.role.rawValue, "content": content]

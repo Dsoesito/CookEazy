@@ -9,6 +9,7 @@ import Foundation
 
 enum AIConfig {
     static var anthropicKey: String? {
+        // Gets the anthropic key, sets up the AI model, version, max number of tokens, and max number of tool calls in a message.
         guard let key = Bundle.main.object(forInfoDictionaryKey: "AnthropicAPIKey") as? String else { return nil}
         if key.isEmpty || key == "REPLACE_ME" || key.hasPrefix("$(") {return nil}
         return key
