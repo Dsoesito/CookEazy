@@ -7,22 +7,30 @@
 
 import UIKit
 
+// Controls the Recipe Creator page, the first page of Personal Recipes.
+// Lists the user's saved recipes and opens the form to add, edit or start from a template.
 class RecipeCreatorViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
+    // Connects to the list of the user's saved recipes.
     @IBOutlet var tableView : UITableView!
 
     // The "No Recipes Created" message.
     @IBOutlet var emptyStateView : UIView!
 
+    // Reads, deletes and exports the user's recipes in the database.
     let recipeStore : RecipeStore = RecipeStore.init()
 
     // The user's recipes, read from the database each time this page appears.
     var personalRecipes : [RecipeData] = []
 
-    // What the form page should show next. Set just before opening the form,
-    // then copied across in prepare(for:sender:).
+    // Stores the recipe name the form page should show next.
+    // Set just before opening the form, then copied across in prepare(for:sender:).
     var nextRecipeName : String = ""
+
+    // Stores the ingredient rows the form page should show next.
     var nextLines : [RecipeIngredientData] = []
+
+    // Stores the saved recipe the form page should edit next, or nil for a new recipe.
     var nextExistingRecipe : RecipeData?
 
     // Keeps these pages in light mode so the black text and warm colours
@@ -47,6 +55,7 @@ class RecipeCreatorViewController: UIViewController, UITableViewDataSource, UITa
         personalRecipes = recipeStore.readPersonalRecipes()
         tableView.reloadData()
 
+        // Shows the message instead of the list, because an empty list on its own looks broken.
         emptyStateView.isHidden = personalRecipes.isEmpty == false
         tableView.isHidden = personalRecipes.isEmpty
     }
@@ -66,6 +75,8 @@ class RecipeCreatorViewController: UIViewController, UITableViewDataSource, UITa
 
     // Opens the form with a brand new, empty recipe.
     @IBAction func addRecipeTapped(_ sender: Any) {
+
+        // Clears the old values so the form doesn't show a recipe that was opened earlier.
         nextRecipeName = ""
         nextLines = []
         nextExistingRecipe = nil
@@ -78,6 +89,7 @@ class RecipeCreatorViewController: UIViewController, UITableViewDataSource, UITa
     @IBAction func useTemplateTapped(_ sender: Any) {
         let templates : [RecipeData] = recipeStore.readTemplateRecipes()
 
+        // Shows a message instead, because an empty menu would confuse the user.
         if templates.isEmpty {
             showAlert(title: "No Templates", message: "There are no starter recipes to use yet.")
             return
@@ -85,12 +97,17 @@ class RecipeCreatorViewController: UIViewController, UITableViewDataSource, UITa
 
         let menu = UIAlertController(title: "Use Our Template", message: "Pick a recipe to start from", preferredStyle: .actionSheet)
 
+        // Adds the calories to each choice so the user can compare templates
+        // before picking one.
         for template in templates {
             let title : String = "\(template.name ?? "") (\(recipeStore.totalCalories(recipe: template)) cal)"
 
             let pickAction = UIAlertAction(title: title, style: .default) { action in
                 self.nextRecipeName = template.name ?? ""
                 self.nextLines = self.recipeStore.makeEditableLines(recipe: template)
+
+                // Leaves this as nil so saving makes a new personal recipe instead
+                // of changing the team's template.
                 self.nextExistingRecipe = nil
                 self.performSegue(withIdentifier: "showForm", sender: self)
             }
@@ -144,10 +161,14 @@ class RecipeCreatorViewController: UIViewController, UITableViewDataSource, UITa
 
     // Opens the form to edit a recipe when its row is tapped.
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        // Deselects the row so it isn't still grey when the user comes back.
         tableView.deselectRow(at: indexPath, animated: true)
 
         let recipe : RecipeData = personalRecipes[indexPath.row]
         nextRecipeName = recipe.name ?? ""
+
+        // Edits copies of the ingredients so pressing Back without saving
+        // leaves the recipe unchanged.
         nextLines = recipeStore.makeEditableLines(recipe: recipe)
         nextExistingRecipe = recipe
         performSegue(withIdentifier: "showForm", sender: self)
@@ -166,6 +187,8 @@ class RecipeCreatorViewController: UIViewController, UITableViewDataSource, UITa
             self.recipeStore.presentExport(recipe: recipe, viewController: self)
             completion(true)
         }
+
+        // Uses Dusty Taupe to match the app's colours instead of the default grey.
         exportAction.backgroundColor = UIColor(named: "DustyTaupe")
 
         return UISwipeActionsConfiguration(actions: [deleteAction, exportAction])
@@ -181,6 +204,8 @@ class RecipeCreatorViewController: UIViewController, UITableViewDataSource, UITa
             if returnCode == false {
                 self.showAlert(title: "Delete Failed", message: "Your recipe could not be deleted. Please try again.")
             }
+
+            // Refreshes the list either way so it always matches the database.
             self.refreshRecipes()
         }
 
