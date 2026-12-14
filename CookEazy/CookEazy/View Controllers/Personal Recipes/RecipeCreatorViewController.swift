@@ -1,167 +1,217 @@
-/*
-This code was developed by:
-- Matteo Piraino 991677520
-- Project Title: CookEazy
-- Date: 2026-11-23
-*/
+//
+//  RecipeCreatorViewController.swift
+//  CookEazy
+//
+//  Created by Matteo Piraino on 2026-10-31.
+//
 
-
-// Include the UIKit library to build the screen
 import UIKit
 
-
-
-// -------------------- RECIPE CREATOR PAGE --------------------
-
-// Class used to show page 1 of Personal Recipes: the list of saved recipes
-// Opened full screen by the "Personal Recipes" button on the home screen
+// Controls the Recipe Creator page, the first page of Personal Recipes.
+// Lists the user's saved recipes and opens the form to add, edit or start from a template.
 class RecipeCreatorViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
-    // List of saved recipes
-    @IBOutlet weak var tableView: UITableView!
+    // Connects to the list of the user's saved recipes.
+    @IBOutlet var tableView : UITableView!
 
-    // "No Recipes Created" message
-    @IBOutlet weak var emptyStateView: UIView!
+    // The "No Recipes Created" message.
+    @IBOutlet var emptyStateView : UIView!
 
-    // Where the personal recipes are kept
-    private let store = RecipeStore.shared
+    // Reads, deletes and exports the user's recipes in the database.
+    let recipeStore : RecipeStore = RecipeStore.init()
 
-    // The ways the Your Recipe page can be opened
-    private enum FormStart {
+    // The user's recipes, read from the database each time this page appears.
+    var personalRecipes : [RecipeData] = []
 
-        // "Add Your Recipe", an empty recipe
-        case blank
+    // Stores the recipe name the form page should show next.
+    // Set just before opening the form, then copied across in prepare(for:sender:).
+    var nextRecipeName : String = ""
 
-        // "Use Our Template", the pancake recipe
-        case template
+    // Stores the ingredient rows the form page should show next.
+    var nextLines : [RecipeIngredientData] = []
 
-        // A saved recipe tapped in the list
-        case edit(RecipeData)
-    }
+    // Stores the saved recipe the form page should edit next, or nil for a new recipe.
+    var nextExistingRecipe : RecipeData?
 
-
-    // Runs once when the page is first loaded
+    // Keeps these pages in light mode so the black text and warm colours
+    // always match the design.
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // Keeps these pages in light mode so the black text and warm colours always match the design
         navigationController?.overrideUserInterfaceStyle = .light
     }
 
-
-    // Runs every time this page is about to appear, including when coming back to it
+    // Refreshes the list every time this page appears, including when coming
+    // back from the form, so newly saved recipes show up.
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        // Reloads the list so newly saved recipes show up
-        tableView.reloadData()
-
-        // Shows the empty message when there are no recipes, otherwise shows the list
-        emptyStateView.isHidden = !store.recipes.isEmpty
-        tableView.isHidden = store.recipes.isEmpty
+        refreshRecipes()
     }
 
+    // Reads the personal recipes again and redraws the list.
+    // Shows the empty message instead of the list when there are no recipes.
+    func refreshRecipes() {
+        personalRecipes = recipeStore.readPersonalRecipes()
+        tableView.reloadData()
 
+        // Shows the message instead of the list, because an empty list on its own looks broken.
+        emptyStateView.isHidden = personalRecipes.isEmpty == false
+        tableView.isHidden = personalRecipes.isEmpty
+    }
 
-    // -------------------- BUTTONS --------------------
+    // Shows a pop-up message with an Ok button.
+    func showAlert(title : String, message : String) {
+        let alertController = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        let cancelAction = UIAlertAction(title: "Ok", style: .cancel, handler: nil)
+        alertController.addAction(cancelAction)
+        present(alertController, animated: true)
+    }
 
-    // Closes Personal Recipes and goes back to the home screen
+    // Closes Personal Recipes and goes back to the home screen.
     @IBAction func backTapped(_ sender: Any) {
         dismiss(animated: true)
     }
 
-
-    // Opens the form with a brand new, empty recipe
+    // Opens the form with a brand new, empty recipe.
     @IBAction func addRecipeTapped(_ sender: Any) {
-        performSegue(withIdentifier: "showForm", sender: FormStart.blank)
+
+        // Clears the old values so the form doesn't show a recipe that was opened earlier.
+        nextRecipeName = ""
+        nextLines = []
+        nextExistingRecipe = nil
+        performSegue(withIdentifier: "showForm", sender: self)
     }
 
-
-    // Opens the form already filled in with the pancake template
+    // Shows a menu of the team's starter recipes with their calories. Picking
+    // one opens the form filled in with a copy of it, which is saved as a new
+    // personal recipe, so the starter recipe itself is never changed.
     @IBAction func useTemplateTapped(_ sender: Any) {
-        performSegue(withIdentifier: "showForm", sender: FormStart.template)
+        let templates : [RecipeData] = recipeStore.readTemplateRecipes()
+
+        // Shows a message instead, because an empty menu would confuse the user.
+        if templates.isEmpty {
+            showAlert(title: "No Templates", message: "There are no starter recipes to use yet.")
+            return
+        }
+
+        let menu = UIAlertController(title: "Use Our Template", message: "Pick a recipe to start from", preferredStyle: .actionSheet)
+
+        // Adds the calories to each choice so the user can compare templates
+        // before picking one.
+        for template in templates {
+            let title : String = "\(template.name ?? "") (\(recipeStore.totalCalories(recipe: template)) cal)"
+
+            let pickAction = UIAlertAction(title: title, style: .default) { action in
+                self.nextRecipeName = template.name ?? ""
+                self.nextLines = self.recipeStore.makeEditableLines(recipe: template)
+
+                // Leaves this as nil so saving makes a new personal recipe instead
+                // of changing the team's template.
+                self.nextExistingRecipe = nil
+                self.performSegue(withIdentifier: "showForm", sender: self)
+            }
+            menu.addAction(pickAction)
+        }
+
+        let cancelAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
+        menu.addAction(cancelAction)
+        present(menu, animated: true)
     }
 
+    // Lets "Back to Recipe Creator" on page 3 jump straight back here.
+    // The storyboard finds this by its name, so do not rename it.
+    @IBAction func unwindToRecipeCreator(_ segue: UIStoryboardSegue) {
+    }
 
-    // Lets "Back to Recipe Creator" on page 3 jump straight back here
-    // The storyboard finds this by its name, so do not rename it
-    @IBAction func unwindToRecipeCreator(_ segue: UIStoryboardSegue) {}
-
-
-    // Runs just before moving to another page
-    // Tells the form which recipe to show
+    // Tells the form which recipe to show before it opens.
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-
-        // Stops if the next page is not the form or no starting point was passed
-        guard let form = segue.destination as? RecipeFormViewController,
-              let start = sender as? FormStart else { return }
-
-        // Fills in the form based on which button or row was tapped
-        switch start {
-
-        // Leaves the form empty with one blank row
-        case .blank:
-            break
-
-        // Fills the form with the template's name and ingredients
-        case .template:
-            form.recipeName = IngredientRow.templateName
-            form.rows = IngredientRow.template
-
-        // Fills the form with a saved recipe so it can be edited
-        // Sorts the rows by position so they show in the order they were typed
-        case .edit(let recipe):
-            form.existingRecipe = recipe
-            form.recipeName = recipe.name ?? ""
-            let lines = (recipe.ingredients ?? []).sorted { ($0.position ?? 0) < ($1.position ?? 0) }
-            form.rows = lines.isEmpty ? [IngredientRow()] : lines.map { IngredientRow(from: $0) }
+        if let formPage = segue.destination as? RecipeFormViewController {
+            formPage.recipeName = nextRecipeName
+            formPage.lines = nextLines
+            formPage.existingRecipe = nextExistingRecipe
         }
     }
 
-
-
-    // -------------------- TABLE --------------------
-
-    // Tells the table how many rows to show
-    // Gives one row per saved recipe
+    // Returns how many rows the table shows, one per saved recipe.
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        store.recipes.count
+        return personalRecipes.count
     }
 
+    // Returns how tall each row is.
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        return 54
+    }
 
-    // Builds the row for one recipe, with its name on the left and calories on the right
+    // Returns the row for one recipe, with its name on the left and its total
+    // calories on the right, both in black to match the design.
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let tableCell = tableView.dequeueReusableCell(withIdentifier: "RecipeCell", for: indexPath)
+        let recipe : RecipeData = personalRecipes[indexPath.row]
 
-        // Reuses a row from the storyboard and finds the recipe it should show
-        let cell = tableView.dequeueReusableCell(withIdentifier: "RecipeCell", for: indexPath)
-        let recipe = store.recipes[indexPath.row]
-
-        // Adds up the calories of every ingredient in the recipe
-        let totalCalories = Int((recipe.ingredients ?? []).reduce(0) { $0 + $1.calories })
-
-        // Sets the row's text, using "Untitled Recipe" when no name was typed
         var content = UIListContentConfiguration.valueCell()
-        let name = recipe.name ?? ""
-        content.text = name.isEmpty ? "Untitled Recipe" : name
-        content.secondaryText = "\(totalCalories) cal"
-
-        // Makes both pieces of text black to match the design
+        content.text = recipe.name
+        content.secondaryText = "\(recipeStore.totalCalories(recipe: recipe)) cal"
         content.textProperties.color = .black
         content.secondaryTextProperties.color = .black
 
-        // Applies the text to the row and returns it
-        cell.contentConfiguration = content
-        return cell
+        tableCell.contentConfiguration = content
+        return tableCell
     }
 
-
-    // Opens the form to edit a recipe when its row is tapped
+    // Opens the form to edit a recipe when its row is tapped.
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-
-        // Removes the grey highlight from the tapped row
+        // Deselects the row so it isn't still grey when the user comes back.
         tableView.deselectRow(at: indexPath, animated: true)
 
-        // Opens the form with the tapped recipe
-        performSegue(withIdentifier: "showForm", sender: FormStart.edit(store.recipes[indexPath.row]))
+        let recipe : RecipeData = personalRecipes[indexPath.row]
+        nextRecipeName = recipe.name ?? ""
+
+        // Edits copies of the ingredients so pressing Back without saving
+        // leaves the recipe unchanged.
+        nextLines = recipeStore.makeEditableLines(recipe: recipe)
+        nextExistingRecipe = recipe
+        performSegue(withIdentifier: "showForm", sender: self)
+    }
+
+    // Returns the Delete and Export buttons shown when a recipe row is swiped left.
+    func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        let recipe : RecipeData = personalRecipes[indexPath.row]
+
+        let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { action, view, completion in
+            self.confirmDelete(recipe: recipe)
+            completion(true)
+        }
+
+        let exportAction = UIContextualAction(style: .normal, title: "Export") { action, view, completion in
+            self.recipeStore.presentExport(recipe: recipe, viewController: self)
+            completion(true)
+        }
+
+        // Uses Dusty Taupe to match the app's colours instead of the default grey.
+        exportAction.backgroundColor = UIColor(named: "DustyTaupe")
+
+        return UISwipeActionsConfiguration(actions: [deleteAction, exportAction])
+    }
+
+    // Asks the user to confirm, then deletes a recipe from the database and
+    // refreshes the list. Shows a message if the delete fails.
+    func confirmDelete(recipe : RecipeData) {
+        let alertController = UIAlertController(title: "Delete Recipe?", message: "\"\(recipe.name ?? "")\" will be removed for good.", preferredStyle: .alert)
+
+        let deleteAction = UIAlertAction(title: "Delete", style: .destructive) { action in
+            let returnCode : Bool = self.recipeStore.deleteRecipeFromDatabase(recipe: recipe)
+            if returnCode == false {
+                self.showAlert(title: "Delete Failed", message: "Your recipe could not be deleted. Please try again.")
+            }
+
+            // Refreshes the list either way so it always matches the database.
+            self.refreshRecipes()
+        }
+
+        let cancelAction = UIAlertAction(title: "Cancel", style: .cancel, handler: nil)
+        alertController.addAction(deleteAction)
+        alertController.addAction(cancelAction)
+        present(alertController, animated: true)
     }
 }
