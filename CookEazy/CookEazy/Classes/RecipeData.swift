@@ -5,10 +5,10 @@
 //  Author: Daniel Soesito
 //  Created on 2026-11-16.
 //
+//  Model for one recipe. Holds data only.
+//
 
 import UIKit
-
-// Model for one recipe. Holds data only; calorie totals are computed from ingredients.
 
 class RecipeData : NSObject {
 
@@ -17,7 +17,7 @@ class RecipeData : NSObject {
     var cookTimeMinutes: Int? // in minutes
     var servings: Int?
     var steps: String?
-    var isTemplate: Bool?
+    var isTemplate: Bool? // users can use templates for their modiofied recipes
     var source: String?
     var createdAt: String?
     var ingredients: [RecipeIngredientData]?

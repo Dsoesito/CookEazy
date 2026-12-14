@@ -5,16 +5,16 @@
 //  Author: Daniel Soesito
 //  Created on 2026-11-18.
 //
+//  Model for one item in the shared ingredient library. Holds data only.
+//
 
 import UIKit
-
-// Model for one item in the shared ingredient library. Holds data only.
 
 class IngredientData : NSObject {
 
     var id: Int?
     var name: String?
-    var unit: String? // unit the calories are measured per, e.g. "g", "tbsp"
+    var unit: String? // unit that ingredient is measured ("g", "tbsp", "ml", etc.)
     var caloriesPerUnit: Double?
 
     func initWithData(

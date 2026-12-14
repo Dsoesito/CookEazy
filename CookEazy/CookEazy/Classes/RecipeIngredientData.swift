@@ -5,10 +5,10 @@
 //  Author: Daniel Soesito
 //  Created on 2026-11-18.
 //
+//  Model for one ingredient line inside a recipe: an ingredient plus how much of it.
+//
 
 import UIKit
-
-// Model for one ingredient line inside a recipe: an ingredient plus how much of it.
 
 class RecipeIngredientData : NSObject {
 
@@ -16,7 +16,7 @@ class RecipeIngredientData : NSObject {
     var quantity: Double?
     var position: Int?
 
-    // Calories for this line; computed so it can never go out of date
+    // Method to get calories
     var calories: Double {
         return (quantity ?? 0) * (ingredient?.caloriesPerUnit ?? 0)
     }
