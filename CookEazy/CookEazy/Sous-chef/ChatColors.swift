@@ -8,10 +8,11 @@
 import UIKit
 
 enum ChatColors {
-    static let background  = UIColor(named: "SoftPeach")!      // primary: screen background
-    static let button      = UIColor(named: "DustyTaupe")!     // buttons: Send
-    static let userBubble  = UIColor(named: "LightCaramel")!   // highlights: your messages
-    static let chefBubble  = UIColor(red: 1.0, green: 0.941, blue: 0.808, alpha: 1)   // #FFF0CE cream
-    static let errorBubble = UIColor(red: 0.949, green: 0.757, blue: 0.722, alpha: 1) // #F2C1B8 soft rose
+    // Enum of colour constants, using the predefined app palette and a few others for the chat.
+    static let background  = UIColor(named: "SoftPeach")!
+    static let button      = UIColor(named: "DustyTaupe")!
+    static let userBubble  = UIColor(named: "LightCaramel")!
+    static let chefBubble  = UIColor(red: 1.0, green: 0.941, blue: 0.808, alpha: 1)
+    static let errorBubble = UIColor(red: 0.949, green: 0.757, blue: 0.722, alpha: 1)
     static let text        = UIColor.black
 }

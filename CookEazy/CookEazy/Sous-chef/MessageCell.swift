@@ -14,6 +14,7 @@ class MessageCell: UITableViewCell {
     @IBOutlet var trailingPin: NSLayoutConstraint!
 
     override func awakeFromNib() {
+        // Runs when the cell loads and shapes the cell.
         backgroundColor = .clear
         contentView.backgroundColor = .clear
         super.awakeFromNib()
@@ -21,6 +22,7 @@ class MessageCell: UITableViewCell {
     }
     
     func configure(text: String, fromUser: Bool, isError: Bool = false) {
+        // Configures the text, distinguishes between user and AI text bubbles, changes the colour.
         messageLabel.text = text
         leadingPin.isActive = !fromUser
         trailingPin.isActive = fromUser
@@ -33,8 +35,6 @@ class MessageCell: UITableViewCell {
 
     override func setSelected(_ selected: Bool, animated: Bool) {
         super.setSelected(selected, animated: animated)
-
-        // Configure the view for the selected state
     }
 
 }

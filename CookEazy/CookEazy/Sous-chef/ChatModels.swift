@@ -7,41 +7,46 @@
 import Foundation
 
 enum JSONValue: Codable, Equatable {
+    // Enum representing any JSON value.
     case string(String), number(Double), bool(Bool)
     case array([JSONValue]), object([String: JSONValue]), null
 }
 
 enum ContentBlock {
+    // Sets up an AI message's content block and its three options: raw text, a tool use, and a tool result.
     case text(String)
     case toolUse(id: String, name: String, input: JSONValue)
     case toolResult(toolUseId: String, content: String, isError: Bool)
 }
 
 struct ChatMessage {
+    // Sets up any chat message.
     enum Role: String { case user, assistant }
     var role: Role
     var blocks: [ContentBlock]
 }
 
-enum StopReason: String { case endTurn = "end_turn", toolUse="tool_use", maxTokens="max_tokens", other}
+enum StopReason: String {
+    // Sets up a stop reason for the AI's content block.
+    case endTurn = "end_turn", toolUse="tool_use", maxTokens="max_tokens", other}
 
 struct AssistantTurn {
+    // Combines the content block and the stop reason.
     var blocks: [ContentBlock]
     var stopReason: StopReason
 }
 
 struct ToolDefinition {
+    // Sets up a tool with a name, description, and JSON schema.
     var name: String
     var description: String
     var inputSchema: JSONValue
 }
 
 extension JSONValue {
-    // From what JSONSerialization gives you (Any) into a JSONValue
     init(any value: Any) {
         switch value {
         case let n as NSNumber:
-            // JSON true/false also arrive as NSNumber, so check which it is
             self = CFGetTypeID(n) == CFBooleanGetTypeID() ? .bool(n.boolValue) : .number(n.doubleValue)
         case let s as String:          self = .string(s)
         case let a as [Any]:           self = .array(a.map { JSONValue(any: $0) })
@@ -49,8 +54,7 @@ extension JSONValue {
         default:                       self = .null
         }
     }
-
-    // Back the other way, for building request bodies
+    
     var anyValue: Any {
         switch self {
         case .string(let s): return s
@@ -64,6 +68,7 @@ extension JSONValue {
 }
 
 struct DisplayMessage {
+    // Establishes what a displayed message shows: the text, whether it's from the user, and whether it's an error.
     var text: String
     var fromUser: Bool
     var isError = false
